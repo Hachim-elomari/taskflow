@@ -1,5 +1,5 @@
 
-name: CI
+name: CI/CD
 
 on:
   push:
@@ -34,6 +34,10 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: read
+      packages: write
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -63,3 +67,20 @@ jobs:
             --ignore-unfixed \
             --exit-code 1 \
             taskflow-api:ci
+
+      - name: Login to GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io \
+            -u "${{ github.actor }}" --password-stdin
+
+      - name: Publish Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          IMAGE=ghcr.io/hachim-elomari/taskflow
+
+          docker tag taskflow-api:ci $IMAGE:latest
+          docker tag taskflow-api:ci $IMAGE:${{ github.sha }}
+
+          docker push $IMAGE:latest
+          docker push $IMAGE:${{ github.sha }}
