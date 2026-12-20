@@ -40,3 +40,36 @@ export function create(
 
   return findById(Number(result.lastInsertRowid))!;
 }
+
+export function update(
+  id: number,
+  title: string,
+  description: string | null,
+  completed: boolean
+): Task | undefined {
+  db.prepare(`
+    UPDATE tasks
+    SET title = ?, description = ?, completed = ?
+    WHERE id = ?
+  `).run(title, description, Number(completed), id);
+
+  return findById(id);
+}
+
+export function remove(id: number): boolean {
+  const result = db
+    .prepare("DELETE FROM tasks WHERE id = ?")
+    .run(id);
+
+  return result.changes > 0;
+}
+
+export function complete(id: number): Task | undefined {
+  db.prepare(
+    "UPDATE tasks SET completed = 1 WHERE id = ?"
+  ).run(id);
+
+  return findById(id);
+}
+
+
