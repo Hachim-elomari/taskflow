@@ -1,4 +1,5 @@
 import express from "express";
+import "./db/database";
 
 const app = express();
 
