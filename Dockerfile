@@ -1,3 +1,4 @@
+
 FROM node:24-bookworm-slim AS build
 
 WORKDIR /app
@@ -22,6 +23,12 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV DB_PATH=/app/data/tasks.db
+
+RUN apt-get update && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /usr/local/lib/node_modules \
+    && rm -f /usr/local/bin/npm /usr/local/bin/npx \
+    /usr/local/bin/corepack
 
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
